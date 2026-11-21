@@ -92,7 +92,7 @@ h1{font-size:34px;line-height:1.15;font-weight:800;margin:10px 0 6px;letter-spac
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:14px}
 .row label{color:var(--txt)}
 .row .val{color:var(--amber2);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
-input[type=range]{-webkit-appearance:none;width:150px;height:4px;border-radius:2px;background:var(--line);outline:none}
+input[type=range]{-webkit-appearance:none;width:150px;height:24px;border-radius:2px;background:linear-gradient(var(--line),var(--line)) center/100% 4px no-repeat;outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--amber);cursor:pointer}
 .switch{position:relative;width:42px;height:24px;border-radius:999px;background:var(--line);transition:background .15s;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:all .15s}
@@ -205,7 +205,7 @@ input[type=password]{background:var(--ink);border:1px solid var(--line);border-r
 
   <div class="sec">
     <h3>Tracking feel</h3>
-    <div class="row"><label>Smoothing</label><input type="range" id="set-smooth" min="0" max="100" value="55"><span class="val" id="set-smooth-v">55</span></div>
+    <div class="row"><label for="set-smooth">Smoothing</label><input type="range" id="set-smooth" min="0" max="100" value="55"><span class="val" id="set-smooth-v">55</span></div>
     <div class="row"><label>Gaze trail</label><div class="switch on" id="set-trail"></div></div>
     <div class="row"><label>Face mesh overlay</label><div class="switch on" id="set-mesh"></div></div>
     <div class="row"><label>Gaze rays</label><div class="switch on" id="set-rays"></div></div>
@@ -215,8 +215,8 @@ input[type=password]{background:var(--ink);border:1px solid var(--line);border-r
     <h3>Privacy Shield</h3>
     <p class="mini">Blurs this page when your head turns away past your comfort angle. It protects this page only, not your whole screen, and it can be fooled by still photos - it's a privacy nudge, not a lock.</p>
     <div class="row"><label>Shield enabled</label><div class="switch" id="set-shield"></div></div>
-    <div class="row"><label>Comfort angle</label><input type="range" id="set-angle" min="2" max="30" value="15"><span class="val" id="set-angle-v">15°</span></div>
-    <div class="row"><label>Blur strength</label><input type="range" id="set-blur" min="4" max="40" value="18"><span class="val" id="set-blur-v">18px</span></div>
+    <div class="row"><label for="set-angle">Comfort angle</label><input type="range" id="set-angle" min="2" max="30" value="15"><span class="val" id="set-angle-v">15°</span></div>
+    <div class="row"><label for="set-blur">Blur strength</label><input type="range" id="set-blur" min="4" max="40" value="18"><span class="val" id="set-blur-v">18px</span></div>
     <button class="dbtn" id="btn-recenter">Recenter "straight ahead"</button>
   </div>
 

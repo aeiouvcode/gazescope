@@ -246,7 +246,9 @@ input[type=password]{background:var(--ink);border:1px solid var(--line);border-r
 
 <video id="cam" playsinline muted class="hidden"></video>
 <img id="demo-img" src="selftest/face.jpg" class="hidden" alt="">
-<script src="mediapipe/face_mesh.js"></script>
+<script type="module">
+window.GazeTasksPromise=import('./mediapipe/tasks/vision_bundle.mjs').then(m=>{window.GazeTasks=m;return m});
+</script>
 <script>
 "use strict";
 /* ================= utils ================= */
@@ -355,7 +357,7 @@ function extractFeatures(lm){
 
 /* ================= gaze engine ================= */
 const Engine={
-  mode:null, fm:null, running:false, busy:false,
+  mode:null, fm:null, running:false, busy:false, modelReady:null,
   betaX:null, betaY:null, accuracy:null,
   fx:null, fy:null, lastGaze:null, lastFeat:null, lastLM:null, faceOk:false,
   onGaze:null, onPose:null, onFrame:null,
@@ -363,18 +365,18 @@ const Engine={
   async initModel(onProg){
     if(this.fm) return;
     onProg&&onProg(0.15,'Loading the on-device vision model...');
-    this.fm=new FaceMesh({locateFile:f=>'mediapipe/'+f});
-    this.fm.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:0.5,minTrackingConfidence:0.5});
-    this.fm.onResults(r=>this._results(r));
+    const {FilesetResolver,FaceLandmarker}=await window.GazeTasksPromise;
+    const files=await FilesetResolver.forVisionTasks('mediapipe/tasks/wasm',true);
+    this.fm=await FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'mediapipe/tasks/face_landmarker.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:1,minFaceDetectionConfidence:0.5,minFacePresenceConfidence:0.5,minTrackingConfidence:0.5,outputFaceBlendshapes:false,outputFacialTransformationMatrixes:false});
     onProg&&onProg(0.55,'Compiling the model (first load takes a few seconds)...');
     // warm-up on the bundled still so wasm + graph are fully live
-    await this.fm.send({image:$('demo-img')});
+    const warm=this.fm.detect($('demo-img'));this._results({faceLandmarks:warm.faceLandmarks});await this.fm.setOptions({runningMode:'VIDEO'});
     onProg&&onProg(1,'Model ready.');
   },
   _results(r){
     this.fpsN++; const now=performance.now();
     if(now-this.fpsT>800){this.fps=Math.round(this.fpsN*1000/(now-this.fpsT));this.fpsN=0;this.fpsT=now;}
-    const lms=r.multiFaceLandmarks;
+    const lms=r.faceLandmarks;
     if(lms&&lms.length&&lms[0].length>=478){
       this.lastLM=lms[0]; this.faceOk=true;
       const feat=extractFeatures(lms[0]); this.lastFeat=feat;
@@ -419,7 +421,7 @@ const Engine={
     if(!this.running) return;
     if(this.mode!=='mouse'&&!this.busy){
       this.busy=true;
-      try{ await this.fm.send({image:this.mode==='image'?$('demo-img'):$('cam')}); }
+      try{ const source=this.mode==='image'?$('demo-img'):$('cam');const result=this.fm.detectForVideo(source,performance.now());this._results({faceLandmarks:result.faceLandmarks}); }
       catch(e){ QA.errors.push('pump: '+(e&&e.message||e)); }
       this.busy=false;
     }
@@ -893,13 +895,13 @@ setInterval(async()=>{ if(settings.save&&tracking)await Store.setSecure('session
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 async function selftest(){
   const out=[]; const t=(n,ok,i)=>out.push({n,ok,i:String(i)});
-  try{ await Engine.initModel(); t('model_load_local',true,'FaceMesh from ./mediapipe/ (no CDN)'); }
+  try{ await Engine.initModel(); t('model_load_local',true,'Tasks Vision FaceLandmarker from ./mediapipe/tasks/ (no CDN)'); }
   catch(e){ t('model_load_local',false,e&&e.message||e); }
   try{
-    await Engine.fm.send({image:$('demo-img')});
-    const det=Engine.lastLM;
+    const det=Engine.fm.detectForVideo($('demo-img'),performance.now()).faceLandmarks[0];
     t('detect_478_landmarks',!!(det&&det.length===478),det?det.length+' landmarks on bundled still':'no face found');
     if(det){
+      t('landmark_indices_preserved',!!(det[468]&&det[469]&&det[473]&&det[477]),'iris indices 468-477 are present');
       const c=det[468],r0=det[469];
       const rr=Math.hypot((r0.x-c.x)*768,(r0.y-c.y)*768);
       t('iris_landmarks_live',rr>1.5&&rr<60,'left iris ring radius '+rr.toFixed(2)+'px');

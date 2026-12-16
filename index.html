@@ -409,13 +409,17 @@ const Engine={
   startImage(){ this.mode='image'; },
   startMouse(){
     this.mode='mouse'; this.lastLM=null;
-    addEventListener('mousemove',e=>{ if(this.mode!=='mouse')return;
-      const mx=(e.clientX/innerWidth-0.5)*2, my=(e.clientY/innerHeight-0.5)*2;
+    const onMove=e=>{ if(this.mode!=='mouse')return;
+      const t=(e.touches&&e.touches[0])||e;
+      const mx=(t.clientX/innerWidth-0.5)*2, my=(t.clientY/innerHeight-0.5)*2;
       const s=0.22; // scale into iris-like range
       const f=[1,mx*s,my*s,mx*s,my*s,mx*s,my*s,0,0,0,mx*s*Math.abs(mx*s)*2,my*s*Math.abs(my*s)*2,(mx*s)*(my*s)];
       const feat={f,L:{open:.3},R:{open:.3},yaw:mx*0.3,pitch:my*0.3,roll:0,blink:false};
       this.lastFeat=feat; this.faceOk=true; this._emitFromFeat(feat);
-    },{passive:true});
+    };
+    addEventListener('mousemove',onMove,{passive:true});
+    addEventListener('pointermove',onMove,{passive:true});
+    addEventListener('touchmove',onMove,{passive:true});
   },
   async pump(){
     if(!this.running) return;

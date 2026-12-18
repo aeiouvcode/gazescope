@@ -85,7 +85,7 @@ h1{font-size:34px;line-height:1.15;font-weight:800;margin:10px 0 6px;letter-spac
 #modal kbd{background:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:13px}
 /* settings drawer */
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);z-index:70;background:var(--ink2);border-left:1px solid var(--line);padding:20px;overflow:auto;transform:translateX(0);transition:transform .2s}
-#drawer.hidden{transform:translateX(105%);display:block !important}
+#drawer.hidden{transform:translateX(105%);display:block !important;visibility:hidden;transition:transform .2s,visibility 0s linear .2s}
 #drawer h2{font-size:17px;margin-bottom:2px}
 #drawer .sec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 #drawer .sec h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
